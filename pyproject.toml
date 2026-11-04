@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outletwise"
+version = "0.3.0"
+description = "Cluster-level inference for comparing two groups of clusters (hospitals, schools, sites, litters, outlets): estimands, studentized permutation tests, checks under your own design, power, audits and figures."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+  { name = "Ana-Maria Luisa Mocanu" },
+  { name = "Ciprian-Octavian Truică" },
+  { name = "Elena-Simona Apostol" },
+]
+keywords = [
+  "cluster-level analysis", "clustered data", "few clusters", "cluster-randomized trials", "multilevel data",
+  "permutation test", "studentized permutation test", "Behrens-Fisher", "Welch test", "CR2", "wild cluster bootstrap",
+  "design effect", "intraclass correlation", "beta-binomial", "estimand", "power analysis", "equivalence test",
+  "biostatistics", "epidemiology", "public health", "education research", "ecology", "toxicology",
+  "sociology", "political science", "computational social science", "misinformation", "news outlets",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Healthcare Industry",
+  "Intended Audience :: Education",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Topic :: Sociology",
+]
+dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "scikit-learn>=1.4"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.6"]
+dev = ["pytest>=8", "ruff>=0.6", "matplotlib>=3.6"]
+
+[project.urls]
+Homepage = "https://github.com/DS4AI-UPB/outletwise"
+Source = "https://github.com/DS4AI-UPB/outletwise"
+Issues = "https://github.com/DS4AI-UPB/outletwise/issues"
+Changelog = "https://github.com/DS4AI-UPB/outletwise/blob/main/CHANGELOG.md"
+Paper = "https://github.com/DS4AI-UPB/rona-outlets"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/outletwise"]
+addopts = "--doctest-modules"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E731", "B008", "B905", "SIM108", "SIM115", "SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/outletwise/audit/theme.py" = ["E501"]

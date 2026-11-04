@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use outletwise, please cite the article below and the version of the software you used."
+title: "outletwise: cluster-level inference for comparing two groups of clusters"
+type: software
+version: 0.3.0
+date-released: 2026-11-01
+license: MIT
+repository-code: "https://github.com/DS4AI-UPB/outletwise"
+abstract: >-
+  Estimands, studentized permutation tests, checks of any test by simulation under the observed design, power,
+  equivalence and variance partition for comparing two groups of clusters (hospitals, schools, field sites,
+  litters, news outlets) from cluster-level counts, with audit reports and figures.
+keywords:
+  - cluster-level analysis
+  - few clusters
+  - cluster-randomized trials
+  - permutation test
+  - Behrens-Fisher problem
+  - design effect
+  - biostatistics
+  - computational social science
+authors:
+  - family-names: Mocanu
+    given-names: Ana-Maria Luisa
+    orcid: "https://orcid.org/0009-0005-2646-4086"
+  - family-names: Truică
+    given-names: Ciprian-Octavian
+    orcid: "https://orcid.org/0000-0001-7292-4462"
+  - family-names: Apostol
+    given-names: Elena-Simona
+    orcid: "https://orcid.org/0000-0001-6397-4951"
+preferred-citation:
+  type: article
+  title: "More Than Meets the Label: An Outlet-Level Framework for Estimands, Inference, and Evaluation in Source-Labeled News"
+  authors:
+    - family-names: Mocanu
+      given-names: Ana-Maria Luisa
+    - family-names: Truică
+      given-names: Ciprian-Octavian
+    - family-names: Apostol
+      given-names: Elena-Simona
+  year: 2026
+  notes: "Manuscript under review."
