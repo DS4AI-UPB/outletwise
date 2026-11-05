@@ -8,6 +8,7 @@ from ..utils import defined
 from ..version import __version__
 from . import charts
 from .findings import WARN, findings
+from .logo import LOGO
 from .markup import counted, details, escape, interval, number, number_cell, percent, plural, pvalue, signed, table
 from .theme import CSS, color_overrides
 
@@ -46,10 +47,10 @@ class _AuditPage:
         return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
                 f"content='width=device-width,initial-scale=1'><title>{escape(self.title)}</title>"
                 f"<style>{CSS}{color_overrides(self.colors)}</style></head><body><main>"
-                f"<h1>{escape(self.title)}</h1><p class='sub'>{counted(len(c), self.s.cluster)} "
+                f"<header><div><h1>{escape(self.title)}</h1><p class='sub'>{counted(len(c), self.s.cluster)} "
                 f"({c.n_a:,} {escape(c.label_a)}, {c.n_b:,} {escape(c.label_b)}) · "
                 f"{counted(c.n.sum(), self.s.unit)} · differences are <b>{escape(c.label_b)} minus "
-                f"{escape(c.label_a)}</b></p>")
+                f"{escape(c.label_a)}</b></p></div><div class='brand'>{LOGO}</div></header>")
 
     def _tile_list(self) -> list[tuple]:
         a = self.a

@@ -153,8 +153,7 @@ clusters and units, and the page speaks your field's language:
 c.audit("audit.html", cluster="hospital", unit="patient")    # or a = c.analyze(...); ow.audit.write_audit(a, path)
 ```
 
-<p align="center"><img src="docs/img/audit.png" width="760" alt="The top of an audit page: headline numbers and findings"></p>
-
+<p align="center"><img src="docs/img/demo.gif" width="800" alt="The quick start running in a terminal, then the audit page it writes"></p>
 The findings flag what usually goes unreported: estimands that disagree in sign, a single cluster that dominates
 its group's units, unequal spread between the groups, tests that do not hold their level under your design (and
 the calibrated p), a p value within Monte Carlo error of α, single clusters whose removal reverses the sign or

@@ -17,6 +17,8 @@ CSS = """
 font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:18px;margin:40px 0 6px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+header>div:first-child{min-width:0}.brand{flex:none;margin:2px 0 20px}.logo{display:block}
 .sub{color:var(--ink-2);margin:0 0 20px}.note{color:var(--ink-2);font-size:13.5px;margin:4px 0 12px;max-width:760px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
