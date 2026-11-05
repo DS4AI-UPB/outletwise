@@ -143,8 +143,6 @@ audit written to quickstart_audit.html
 The plain permutation tests, although they keep the cluster as the unit, reject a true null in 16% to 20% of
 datasets under this design; the studentized test stays close to 5%.
 
-<p align="center"><img src="docs/img/demo.gif" width="800" alt="The quick start running in a terminal, then the audit page it writes"></p>
-
 ## Audit and figures
 
 `analyze` runs the whole workflow once; `audit` turns it into a single self-contained HTML page (light and dark
@@ -156,6 +154,7 @@ c.audit("audit.html", cluster="hospital", unit="patient")    # or a = c.analyze(
 ```
 
 <p align="center"><img src="docs/img/demo.gif" width="800" alt="The quick start running in a terminal, then the audit page it writes"></p>
+
 The findings flag what usually goes unreported: estimands that disagree in sign, a single cluster that dominates
 its group's units, unequal spread between the groups, tests that do not hold their level under your design (and
 the calibrated p), a p value within Monte Carlo error of α, single clusters whose removal reverses the sign or
