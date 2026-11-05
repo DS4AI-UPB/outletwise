@@ -1,6 +1,6 @@
 <div align="center">
 
-# outletwise
+<img src="docs/img/logo.svg" width="512" alt="outletwise">
 
 ### Cluster-Level Inference for Comparing Two Groups of Clusters
 
@@ -142,6 +142,8 @@ audit written to quickstart_audit.html
 
 The plain permutation tests, although they keep the cluster as the unit, reject a true null in 16% to 20% of
 datasets under this design; the studentized test stays close to 5%.
+
+<p align="center"><img src="docs/img/demo.gif" width="800" alt="The quick start running in a terminal, then the audit page it writes"></p>
 
 ## Audit and figures
 
