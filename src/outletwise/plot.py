@@ -66,7 +66,8 @@ def _nouns(source, cluster: str, unit: str) -> tuple[str, str]:
 
 def _areas(n: np.ndarray) -> np.ndarray:
     span = n.max() - n.min()
-    return MIN_AREA + (MAX_AREA - MIN_AREA) * ((n - n.min()) / span if span > 0 else 0.5)
+    scaled = (n - n.min()) / span if span > 0 else np.full_like(n, 0.5)   # equal sizes: one area
+    return MIN_AREA + (MAX_AREA - MIN_AREA) * scaled
 
 
 def _group_estimates(ax, c: OutletCounts, row: int, b: bool, color) -> None:

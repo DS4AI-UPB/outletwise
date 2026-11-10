@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from ..analysis import Analysis
+from ..dispersion import MIN_TAU2
 from ..utils import defined
 from .markup import counted, escape, interval, number, percent, plural, pvalue, signed
 
@@ -90,9 +91,13 @@ def _dispersion(a: Analysis):
     ratio = d["tau2_b"] / d["tau2_a"] if d["tau2_a"] > 0 else math.inf
     if not defined(ratio):
         return []
-    wider, factor = (c.label_b, ratio) if ratio >= 1 else (c.label_a, 1 / ratio)
-    shown = (f"The {escape(wider)} group has {number(factor, 1)} times the variance between "
-             f"{plural(a.settings.cluster)} of the other group")
+    wider, narrower, factor = ((c.label_b, c.label_a, ratio) if ratio >= 1 else (c.label_a, c.label_b, 1 / ratio))
+    if min(d["tau2_a"], d["tau2_b"]) <= MIN_TAU2:                   # one group at the floor: the ratio is meaningless
+        shown = (f"The {escape(narrower)} group shows no measurable variation between "
+                 f"{plural(a.settings.cluster)}, while the {escape(wider)} group does")
+    else:
+        shown = (f"The {escape(wider)} group has {factor:,.1f} times the variance between "
+                 f"{plural(a.settings.cluster)} of the other group")
     if factor >= DISPERSION_SEVERE:
         return [(WARN, f"{shown}. With dispersions this unequal even studentized tests can exceed their level; "
                        f"rely on the check under this design below and on the calibrated p.")]
@@ -233,14 +238,16 @@ def _small_clusters(a: Analysis):
     small = int((a.counts.n < SMALL_CLUSTER).sum())
     if not small:
         return []
-    return [(INFO, f"{counted(small, a.settings.cluster)} have fewer than {SMALL_CLUSTER} {plural(a.settings.unit)}; "
-                   f"their shares are noisy, which the {a.settings.cluster}-average difference weights fully.")]
+    have, their = ("has", "its share is") if small == 1 else ("have", "their shares are")
+    return [(INFO, f"{counted(small, a.settings.cluster)} {have} fewer than {SMALL_CLUSTER} {plural(a.settings.unit)}; "
+                   f"{their} noisy, which the {a.settings.cluster}-average difference weights fully.")]
 
 
 def _dropped(a: Analysis):
     if not a.dropped:
         return []
-    return [(INFO, f"{counted(a.dropped, a.settings.cluster)} with no {plural(a.settings.unit)} were left out.")]
+    were = "was" if a.dropped == 1 else "were"
+    return [(INFO, f"{counted(a.dropped, a.settings.cluster)} with no {plural(a.settings.unit)} {were} left out.")]
 
 
 CHECKS = (_headline, _estimands, _few_clusters, _dominant, _dispersion, _test_sizes, _calibrated, _monte_carlo_error,

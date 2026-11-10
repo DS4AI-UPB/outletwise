@@ -60,6 +60,8 @@ def exact_studentized_p(k, n, is_b, statistic: str = "mean", max_assignments: in
     k, n, is_b = np.asarray(k, float), np.asarray(n, float), np.asarray(is_b, bool)
     m, mb = len(k), int(is_b.sum())
     ma = m - mb
+    if min(ma, mb) < 2:                                   # no spread within a group: t is undefined throughout
+        return {"t": NAN, "p": NAN, "assignments": 0}
     expected = exact_assignments(m, mb)
     if expected > max_assignments:
         raise errors.too_many_assignments(expected, max_assignments)

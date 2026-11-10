@@ -132,11 +132,11 @@ def rejection_rates(c: OutletCounts, which: dict, sims: int = 1000, alpha: float
     if stray:
         raise errors.observed_not_simulated(stray)
     c = c.nonempty()
-    if not c.testable():
+    sims = int(sims)
+    if not c.testable() or sims <= 0:     # nothing to simulate: no rates, and no calibrated p
         return {}
     disp = scaled(group_dispersion(c), scale_b)
     mu = disp[f"mean_{null_mean}"]
-    sims = int(sims)
     rng = np.random.default_rng(seed)
     counts = _count(c, disp, mu, which, sims, alpha, seed, hold, observed, tail_alphas, rng)
     out = {**disp, **_summary(which, counts, sims, observed, tail_alphas)}

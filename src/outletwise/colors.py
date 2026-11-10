@@ -30,7 +30,7 @@ def _scaled(channels, scale) -> str:
 
 
 def _css_channel(v: str) -> float:
-    return float(v[:-1]) * 2.55 if v.endswith("%") else float(v)
+    return float(v[:-1]) * 255 / 100 if v.endswith("%") else float(v)
 
 
 def _hex_from_string(c: str) -> str:
