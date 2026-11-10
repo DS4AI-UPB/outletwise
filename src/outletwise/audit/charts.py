@@ -100,7 +100,8 @@ class _Frame:
 def _radius(n: np.ndarray) -> np.ndarray:
     root = np.sqrt(n)
     span = root.max() - root.min()
-    return MIN_R + (MAX_R - MIN_R) * ((root - root.min()) / span if span > 0 else 0.5)
+    scaled = (root - root.min()) / span if span > 0 else np.full_like(root, 0.5)   # equal sizes: one radius
+    return MIN_R + (MAX_R - MIN_R) * scaled
 
 
 def _jitter(i: int) -> float:

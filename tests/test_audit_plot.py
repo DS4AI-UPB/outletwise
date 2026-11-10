@@ -60,10 +60,23 @@ def test_audit_html(clinics, analysis, tmp_path):
                     "Influence of single clinics", "What a null result rules out", "How much the grouping accounts for",
                     "How these numbers were computed"):
         assert section in html, section
-    assert "Trial &lt;pilot&gt;" in html and "prefers-color-scheme:dark" in html
-    assert "patients" in html and "outlet" not in html.split("<footer>")[0].lower()
+    assert "Trial &lt;pilot&gt;" in html
+    text = re.sub(r"<[^>]+>", " ", html.split("<footer>")[0]).lower()     # the words, without the markup
+    assert "patients" in text and "outlet" not in text
     page = ow.audit.write_audit(analysis, colors=["#ff0000", (0, 128, 0)])
     assert "--a:#ff0000;--b:#008000" in page
+
+
+def test_audit_theme_and_downloads(analysis):
+    light, dark = ow.audit.write_audit(analysis), ow.audit.write_audit(analysis, theme="dark")
+    assert "data-theme='light'" in light and "--surface:#ffffff" in light
+    assert "data-theme='dark'" in dark and "prefers-color-scheme" not in light + dark
+    with pytest.raises(ValueError, match="theme"):
+        ow.audit.write_audit(analysis, theme="blue")
+    figures = re.findall(r"<figure class='fig' data-name='([^']+)'>", light)
+    assert figures == ["shares", "volume", "sizes", "influence", "power"]
+    assert light.count("Download PNG") == light.count("Download SVG") == len(figures)
+    assert light.count("<svg class=\"chart\"") == len(figures) and "<script>" in light
 
 
 def test_figures(analysis, tmp_path):
@@ -81,6 +94,12 @@ def test_figures(analysis, tmp_path):
         plot.figures(analysis, tmp_path, format="jpg")
     ax = plot.shares(analysis.counts, save=tmp_path / "s.png")
     assert ax.get_title(loc="left") and (tmp_path / "s.png").exists()
+
+
+def test_audit_with_equal_cluster_sizes():
+    c = ow.OutletCounts.from_arrays([30, 45, 20, 50, 25, 40], [100] * 6, [0, 0, 0, 1, 1, 1])
+    page = c.audit(n_perm=199, sims=20, sim_perm=49, power_reps=10, n_boot=100)
+    assert page.count("<svg class=\"chart\"") == 5
 
 
 def test_analyze_needs_two_clusters_per_group():

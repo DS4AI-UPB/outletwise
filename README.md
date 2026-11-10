@@ -145,8 +145,9 @@ datasets under this design; the studentized test stays close to 5%.
 
 ## Audit and figures
 
-`analyze` runs the whole workflow once; `audit` turns it into a single self-contained HTML page (light and dark
-mode, no external files) with the headline numbers, **findings in plain language**, charts and tables. Name your
+`analyze` runs the whole workflow once; `audit` turns it into a single self-contained HTML page (no external
+files; white by default, `theme="dark"` for a dark page) with the headline numbers, **findings in plain
+language**, charts and tables. Every chart has buttons that download it as a PNG or SVG image. Name your
 clusters and units, and the page speaks your field's language:
 
 ```python
@@ -214,7 +215,7 @@ estimates a conditional odds ratio, so neither tests the cluster-average differe
 | Multiple testing | `holm`, `benjamini_hochberg` |
 | Continuous cluster measures | `studentized_permutation_values(x, is_b)` |
 | Many measures at once | `outletwise.multivariate`: `permanova`, `welch_wd`, `permdisp`, `mantel`, `clusterings` |
-| Reports and figures | `analyze` / `.analyze()`; `.audit(path, cluster=, unit=, title=, colors=)`; `.figures(outdir, format="pdf")`; `outletwise.plot`: `shares`, `volume`, `sizes`, `influence`, `power` |
+| Reports and figures | `analyze` / `.analyze()`; `.audit(path, cluster=, unit=, title=, colors=, theme="light")`; `.figures(outdir, format="pdf")`; `outletwise.plot`: `shares`, `volume`, `sizes`, `influence`, `power` |
 | Simulation study | `outletwise.simstudy` |
 
 Every difference is *group B minus group A*, where group B is the one named by `group_b`. Shares are proportions

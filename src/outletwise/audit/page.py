@@ -1,12 +1,14 @@
+"""Assembling the audit page (internal; use `write_audit` or `OutletCounts.audit`)."""
 from __future__ import annotations
 
 import datetime as dt
 
 from ..analysis import Analysis
 from ..colors import current_colors
-from ..utils import defined
+from ..utils import check_choice, defined
 from ..version import __version__
 from . import charts
+from .download import SCRIPT
 from .findings import WARN, findings
 from .logo import LOGO
 from .markup import counted, details, escape, interval, number, number_cell, percent, plural, pvalue, signed, table
@@ -16,14 +18,26 @@ __all__ = ["audit_html"]
 
 MAX_INFLUENCE = 15
 MAX_DIGITS = 3
+THEMES = ("light", "dark")
+DOWNLOAD_BUTTONS = ("<div class='dl'>"
+                    "<button type='button' data-format='png' title='The chart as a PNG image'>Download PNG</button>"
+                    "<button type='button' data-format='svg' title='The chart as an SVG image'>Download SVG</button>"
+                    "</div>")
 
 
 def _percent_interval(values: dict, name: str) -> str:
     return f"{percent(values.get(f'{name}_low'), 1)} to {percent(values.get(f'{name}_high'), 1)}"
 
 
+def _figure(name: str, chart: str) -> str:
+    """A chart (with its legend, if any) and its download buttons; ``name`` names the downloaded image."""
+    return f"<figure class='fig' data-name='{name}'>{DOWNLOAD_BUTTONS}{chart}</figure>"
+
+
 class _AuditPage:
-    def __init__(self, a: Analysis, *, title, colors):
+    def __init__(self, a: Analysis, *, title, colors, theme):
+        check_choice("theme", theme, THEMES)
+        self.theme = theme
         self.a, self.s, self.c = a, a.settings, a.counts
         self.colors = colors if colors is not None else current_colors()
         self.title = title or f"Comparison audit: {self.c.label_b} vs {self.c.label_a}"
@@ -44,7 +58,8 @@ class _AuditPage:
 
     def _head(self) -> str:
         c = self.c
-        return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+        return (f"<!doctype html><html lang='en' data-theme='{self.theme}'><head><meta charset='utf-8'>"
+                f"<meta name='viewport' "
                 f"content='width=device-width,initial-scale=1'><title>{escape(self.title)}</title>"
                 f"<style>{CSS}{color_overrides(self.colors)}</style></head><body><main>"
                 f"<header><div><h1>{escape(self.title)}</h1><p class='sub'>{counted(len(c), self.s.cluster)} "
@@ -82,15 +97,16 @@ class _AuditPage:
         c, t = self.c, self.a.clusters
         means = {b: c.mean(b) for b in (False, True)}
         pooled = {b: c.pooled(b) for b in (False, True)}
-        key = charts.legend([("ga", c.label_a), ("gb", c.label_b), ("solid", f"{self.s.cluster}-average"),
-                             ("dash", "pooled")])
+        groups = [("ga", c.label_a), ("gb", c.label_b)]
+        key = charts.legend(groups + [("solid", f"{self.s.cluster}-average"), ("dash", "pooled")])
         return (f"<h2>The two estimands</h2><p class='note'>Each dot is one {self.s.cluster}, sized by its number of "
                 f"{self.units}. The solid line is the group's {self.s.cluster}-average share (every {self.s.cluster} "
                 f"counts once), the dashed line its pooled share (every {self.s.unit} counts once). When large "
-                f"{self.clusters} are atypical, the two lines move apart.</p>" + key
-                + charts.strip(t, means, pooled, self.labels, self.s.cluster, self.s.unit)
+                f"{self.clusters} are atypical, the two lines move apart.</p>"
+                + _figure("shares", key + charts.strip(t, means, pooled, self.labels, self.s.cluster, self.s.unit))
                 + "<p class='note'>Volume against share: a slope within a group is what separates the estimands.</p>"
-                + charts.scatter(t, self.labels, self.s.cluster, self.s.unit))
+                + _figure("volume", charts.legend(groups)
+                          + charts.scatter(t, self.labels, self.s.cluster, self.s.unit)))
 
     def _test_rows(self) -> list[list[str]]:
         a = self.a
@@ -123,7 +139,7 @@ class _AuditPage:
                 f"rejects about {percent(self.s.alpha)} of them (dashed line); red bars are clearly above. Whiskers: "
                 f"± 2 Monte Carlo SE.</p>")
         cells = [[f"<code>{escape(n)}</code>", percent(s, 1), percent(m, 1)] for n, s, m in rows]
-        return note + charts.sizes(rows, self.s.alpha) + details(
+        return note + _figure("sizes", charts.sizes(rows, self.s.alpha)) + details(
             "Rejection rates as a table", table(["test", "rejection rate", "Monte Carlo SE"], cells))
 
     def _influence(self) -> str:
@@ -138,7 +154,7 @@ class _AuditPage:
                  signed(r["difference_without"]), signed(r["change"]), pvalue(r["p_without"])]
                 for _, r in t.iterrows()]
         head = [self.s.cluster, "group", self.units, "share", "difference without", "change", "Welch p without"]
-        return (note + charts.influence(top.to_dict("records"), self.a.estimate, self.s.cluster)
+        return (note + _figure("influence", charts.influence(top.to_dict("records"), self.a.estimate, self.s.cluster))
                 + details(f"Every {self.s.cluster} left out", table(head, rows)))
 
     def _power(self) -> str:
@@ -147,7 +163,7 @@ class _AuditPage:
             return ""
         return ("<h2>What a null result rules out</h2><p class='note'>Power of the primary test to detect a "
                 f"difference of each size under this design; the dashed line is 80%. Minimum detectable difference: "
-                f"±{number(mde['mde'])}.</p>" + charts.power_curve(mde["curve"], 0.8))
+                f"±{number(mde['mde'])}.</p>" + _figure("power", charts.power_curve(mde["curve"], 0.8)))
 
     def _partition(self) -> str:
         vp, d = self.a.partition, self.a.dispersion
@@ -187,8 +203,9 @@ class _AuditPage:
 
     def _footer(self) -> str:
         return (f"<footer>outletwise {__version__} · generated {dt.datetime.now().strftime('%Y-%m-%d %H:%M')}"
-                "</footer></main></body></html>")
+                f"</footer></main><script>{SCRIPT}</script></body></html>")
 
 
-def audit_html(a: Analysis, *, title: str | None = None, colors=None) -> str:
-    return _AuditPage(a, title=title, colors=colors).render()
+def audit_html(a: Analysis, *, title: str | None = None, colors=None, theme: str = "light") -> str:
+    """The audit page of an `Analysis` as an HTML string; ``theme`` is "light" (the default) or "dark"."""
+    return _AuditPage(a, title=title, colors=colors, theme=theme).render()

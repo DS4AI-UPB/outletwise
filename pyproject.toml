@@ -32,6 +32,7 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Scientific/Engineering :: Mathematics",
   "Topic :: Scientific/Engineering :: Information Analysis",
   "Topic :: Scientific/Engineering :: Medical Science Apps.",
@@ -42,13 +43,12 @@ dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "scikit-learn>=1.4"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.6"]
-dev = ["pytest>=8", "ruff>=0.6", "matplotlib>=3.6"]
+dev = ["pytest>=8", "pytest-cov", "ruff>=0.17,<0.18", "matplotlib>=3.6"]
 
 [project.urls]
 Homepage = "https://github.com/DS4AI-UPB/outletwise"
 Source = "https://github.com/DS4AI-UPB/outletwise"
 Issues = "https://github.com/DS4AI-UPB/outletwise/issues"
-Changelog = "https://github.com/DS4AI-UPB/outletwise/blob/main/CHANGELOG.md"
 Paper = "https://github.com/DS4AI-UPB/rona-outlets"
 
 [tool.setuptools.packages.find]
