@@ -1,4 +1,4 @@
-"""Regression tests for the bugs fixed in 0.3.0."""
+"""Regression tests for the fixed bugs."""
 
 import numpy as np
 import pandas as pd

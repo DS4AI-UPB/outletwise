@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use outletwise, please cite the article below and the version of the software you used."
 title: "outletwise: cluster-level inference for comparing two groups of clusters"
 type: software
-version: 0.3.0
+version: 0.1.0
 date-released: 2026-11-01
 license: MIT
 repository-code: "https://github.com/DS4AI-UPB/outletwise"

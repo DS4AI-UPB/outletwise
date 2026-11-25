@@ -41,3 +41,21 @@ def test_too_few_clusters_and_empty_clusters():
     with_empty = binomial_glmm(np.r_[k, 0], np.r_[n, 0], np.r_[x, 1])      # a cluster without units is left out
     assert with_empty["outlets"] == 12
     assert with_empty["log_odds_ratio"] == pytest.approx(binomial_glmm(k, n, x)["log_odds_ratio"], abs=1e-6)
+
+
+def rare_and_unequal(seed):
+    rng = np.random.default_rng(seed)
+    x = np.r_[np.zeros(21), np.ones(10)]
+    n = np.round(np.exp(rng.uniform(np.log(30), np.log(45000), 31)))
+    k = rng.binomial(n.astype(int), expit(-3.5 + 1.3 * x + rng.normal(0, 1.4, 31))).astype(float)
+    return k, n, x
+
+
+@pytest.mark.parametrize("seed", [1, 2, 8, 11])
+def test_rare_outcomes_with_unequal_volumes_leave_the_starting_value(seed):
+    k, n, x = rare_and_unequal(seed)
+    logit = np.log((k + 0.5) / (n - k + 0.5))
+    r = binomial_glmm(k, n, x)
+    assert r["converged"]
+    assert r["log_odds_ratio"] == pytest.approx(logit[x == 1].mean() - logit[x == 0].mean(), abs=0.25)
+
