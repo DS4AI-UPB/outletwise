@@ -230,7 +230,7 @@ between 0 and 1. Errors are subclasses of `ow.OutletwiseError` (and of `ValueErr
 ## Reproducing the paper
 
 The analyses of the article, which applies outletwise to Romanian news outlets (the corpus, the measurement with
-language models, and the classifiers), are in [rona-outlets](https://github.com/DS4AI-UPB/rona-outlets), which
+language models, and the classifiers), are in [more-than-meets-the-label](https://github.com/DS4AI-UPB/more-than-meets-the-label), which
 installs a pinned version of outletwise.
 
 ## Citation
