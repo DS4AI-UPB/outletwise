@@ -133,7 +133,9 @@ def binomial_glmm(k, n, is_b) -> dict:
     a, b, log_s = theta
     se = _slope_se(k, n, x, theta)
     s = float(np.exp(log_s))
+    stationary = full.success or np.max(np.abs(full.jac)) < GRADIENT_TOL
     out.update(intercept=float(a), log_odds_ratio=float(b), se=se, odds_ratio=float(np.exp(b)), **_wald(b, se),
                p_lrt=float(stats.chi2.sf(max(0.0, 2 * (null.fun - full.fun)), 1)), sigma=s,
-               icc_latent=s**2 / (s**2 + LOGISTIC_VARIANCE), converged=bool((full.success or np.max(np.abs(full.jac)) < GRADIENT_TOL) and full.fun <= null.fun + 1e-9))
+               icc_latent=s**2 / (s**2 + LOGISTIC_VARIANCE),
+               converged=bool(stationary and full.fun <= null.fun + 1e-9))
     return out

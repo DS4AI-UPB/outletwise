@@ -6,7 +6,7 @@
 
 Ana-Maria Luisa Mocanu, Ciprian-Octavian Truică, Elena-Simona Apostol
 
-[![Tests](https://github.com/DS4AI-UPB/outletwise/actions/workflows/tests.yml/badge.svg)](https://github.com/DS4AI-UPB/outletwise/actions/workflows/tests.yml)
+[![CI](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml)
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -77,7 +77,13 @@ git clone https://github.com/DS4AI-UPB/outletwise
 cd outletwise
 python -m pip install -e ".[dev]"
 pytest -q
+ruff check .
 ```
+
+Every push to `main` and every pull request runs the same checks in [CI](.github/workflows/ci.yml): ruff and the
+version check; the test suite on Linux and Windows with Python 3.11 to 3.14, and on Python 3.11 with the oldest
+dependency versions that `pyproject.toml` allows; and a build of the package, installed without the plot extra and
+tested from the sdist.
 
 outletwise needs Python 3.11 or later and depends only on NumPy, pandas, SciPy, and scikit-learn. Figures need
 matplotlib.
