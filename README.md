@@ -13,6 +13,8 @@ Ana-Maria Luisa Mocanu, Ciprian-Octavian Truică, Elena-Simona Apostol
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/DS4AI-UPB/outletwise/blob/main/LICENSE)
 
 **[Documentation](https://ronlp-clarin.upb.ro/outletwise/outletwise.html)** •
+[PyPI](https://pypi.org/project/outletwise/) •
+[Paper](https://ronlp-clarin.upb.ro/outletwise/paper.html) •
 [Example audit page](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals_audit.html) •
 [Quick start](#quick-start) • [What is inside](#what-is-inside) • [Citation](#citation) •
 [Source](https://github.com/DS4AI-UPB/outletwise)

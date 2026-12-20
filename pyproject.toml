@@ -47,9 +47,12 @@ dev = ["pytest>=8", "pytest-cov", "ruff>=0.17,<0.18", "matplotlib>=3.6"]
 
 [project.urls]
 Homepage = "https://github.com/DS4AI-UPB/outletwise"
+Documentation = "https://ronlp-clarin.upb.ro/outletwise/outletwise.html"
+PyPI = "https://pypi.org/project/outletwise/"
+Paper = "https://ronlp-clarin.upb.ro/outletwise/paper.html"
+"Paper code" = "https://github.com/DS4AI-UPB/more-than-meets-the-label"
 Source = "https://github.com/DS4AI-UPB/outletwise"
 Issues = "https://github.com/DS4AI-UPB/outletwise/issues"
-Paper = "https://github.com/DS4AI-UPB/more-than-meets-the-label"
 
 [tool.setuptools.packages.find]
 where = ["src"]
