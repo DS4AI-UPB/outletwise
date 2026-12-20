@@ -1,48 +1,192 @@
 <div align="center">
 
-<img src="docs/img/logo.svg" width="512" alt="outletwise">
+<a href="https://ronlp-clarin.upb.ro/outletwise/outletwise.html"><img src="https://ronlp-clarin.upb.ro/outletwise/img/logo.svg" width="360" alt="outletwise"></a>
 
-### Cluster-Level Inference for Comparing Two Groups of Clusters
+### Cluster-level inference for comparing two groups of clusters
 
 Ana-Maria Luisa Mocanu, Ciprian-Octavian Truică, Elena-Simona Apostol
 
+[![PyPI](https://img.shields.io/pypi/v/outletwise)](https://pypi.org/project/outletwise/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/outletwise/)
 [![CI](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml)
-[![Python Version](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-usage%20guide-blue)](https://ronlp-clarin.upb.ro/outletwise/outletwise.html)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/DS4AI-UPB/outletwise/blob/main/LICENSE)
 
-[Where it applies](#where-it-applies) • [Installation](#installation) • [Quick start](#quick-start) •
-[Audit and figures](#audit-and-figures) • [What to use when](#what-to-use-when) • [API](#api) • [Citation](#citation)
+**[Documentation](https://ronlp-clarin.upb.ro/outletwise/outletwise.html)** •
+[Example audit page](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals_audit.html) •
+[Quick start](#quick-start) • [What is inside](#what-is-inside) • [Citation](#citation) •
+[Source](https://github.com/DS4AI-UPB/outletwise)
 
 </div>
 
-## Overview
+<p align="center"><img src="https://github.com/DS4AI-UPB/outletwise/raw/main/docs/img/demo.gif" width="760" alt="The quick-start script running in a terminal, then the audit page it writes"></p>
+
+<p align="center">From the terminal to the audit page, with the <a href="https://github.com/DS4AI-UPB/outletwise/blob/main/examples/quickstart.py">quick-start script</a> of the repository.</p>
 
 Many studies compare two groups whose members are **clusters of units**: teaching and community hospitals and
 their patients, schools in and out of a programme and their students, treated and control plots and their
-seedlings, exposed and unexposed litters and their pups, reliable and unreliable news outlets and their articles.
-The group varies only **between clusters**, so a dozen clusters with thousands of units each carry little more
-information than a dozen clusters do. Pooling the units and testing them as if they were independent overstates
-the evidence, often by orders of magnitude.
+seedlings, reliable and unreliable news outlets and their articles. The group varies only **between clusters**,
+so a dozen clusters with thousands of units each carry little more information than a dozen clusters do. Pooling
+the units and testing them as if they were independent overstates the evidence, often by orders of magnitude.
 
-**outletwise** makes three choices that such comparisons usually leave implicit, and checks them:
+**outletwise** runs the comparison where the evidence is, at the level of the cluster. From one row of counts
+per cluster it gives:
 
-1. **The estimand.** The *pooled* difference describes what each group produces, weighting clusters by size; the
-   *cluster-average* difference asks whether the typical cluster differs. The two can point in opposite directions
-   when large clusters are atypical.
-2. **The test.** With few clusters of unequal size and spread, common tests (including the plain permutation test
-   with the cluster as the unit) reject true null hypotheses far more often than they claim. Studentized tests
-   restore control, and outletwise checks any test **by simulation under your own design**.
-3. **What null results rule out.** Minimum detectable effects, equivalence tests, and the share of the variation
-   between clusters that the grouping accounts for.
+- **Two estimands**, the pooled and the cluster-average difference, which can point in opposite directions.
+- **A test built for few clusters of unequal size and spread**, the studentized permutation test, and a check of
+  *any* test by simulation under your own design.
+- **What a null result rules out**: minimum detectable effects, equivalence tests, and how much of the variation
+  between clusters the grouping accounts for.
+- **An audit**: one HTML page, and figures for papers, that report the comparison, the checks, and what to watch
+  out for in plain language.
 
-It then writes an **audit**: one HTML page (and figures for papers) that reports the comparison, the checks, and
-what to watch out for in plain language.
+No individual records are needed (no patient files, student records or article texts), so a study can be checked
+from a table of counts.
 
-Everything runs from **cluster-level counts**, one row per cluster, so you can check a study without sharing
-individual records: no patient files, student records or article texts. The methods are those of
-cluster-randomized trials (cluster-average vs. individual-average estimands) and randomization inference (the
-Behrens–Fisher problem). The package was first written for news outlets, hence its name, and the paper below
-applies it to them; nothing in it is specific to news.
+## Install
+
+```bash
+pip install outletwise
+pip install "outletwise[plot]"     # with matplotlib, for PDF, PNG and SVG figures
+```
+
+outletwise needs Python 3.11 or later and depends only on NumPy, pandas, SciPy and scikit-learn.
+
+## Quick start
+
+Give outletwise one row per cluster: its group, its number of units `n`, and how many of them have the
+property, `k`.
+
+### The two estimands can disagree in sign
+
+```python
+import pandas as pd
+import outletwise as ow
+
+toy = pd.DataFrame({
+    "cluster": ["a1", "a2", "a3", "a4", "a5", "b1", "b2", "b3", "b4", "b5"],
+    "group":   ["A"] * 5 + ["B"] * 5,
+    "n":       [10_000, 500, 500, 500, 500] + [1_000] * 5,   # units per cluster
+    "k":       [2_000, 250, 250, 250, 250] + [350] * 5,      # units with the property
+})
+c = ow.ClusterCounts.from_frame(toy, group_b="B", cluster="cluster")
+
+print(f"pooled difference:          {c.pooled_difference():+.3f}")
+print(f"cluster-average difference: {c.mean_difference():+.3f}")
+```
+
+```text
+pooled difference:          +0.100
+cluster-average difference: -0.090
+```
+
+Group B as a whole has the property more often, while its typical cluster has it less often: the one large
+cluster of group A is unlike its other four. The *pooled* difference describes what each group produces; the
+*cluster-average* difference asks whether the typical cluster differs.
+
+### A full analysis in one call
+
+[`hospitals.csv`](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals.csv) holds 24 simulated hospitals,
+16 community and 8 teaching, with their patients and how many were readmitted within 30 days. `analyze` tests the
+cluster-average difference, checks the candidate tests under this design, and reports what a null result rules
+out. It takes a few seconds.
+
+```python
+df = pd.read_csv("https://ronlp-clarin.upb.ro/outletwise/examples/hospitals.csv")
+c = ow.ClusterCounts.from_frame(df, group_b="teaching", cluster="hospital",
+                                group="type", n="patients", k="readmitted")
+
+a = c.analyze(cluster="hospital", unit="patient")
+
+lo, hi = a.interval
+print(f"cluster-average difference {a.estimate:+.3f}, 95% CI [{lo:+.3f}, {hi:+.3f}]")
+print(f"p = {a.p:.3f}, calibrated p = {a.calibrated_p:.3f}")
+for test in a.settings.tests:
+    print(f"type I error at .05, {test:<19} {a.size(test)[0]:.3f}")
+print(f"minimum detectable difference (80% power): {a.mde['mde']:.2f}")
+```
+
+```text
+cluster-average difference -0.012, 95% CI [-0.065, +0.044]
+p = 0.677, calibrated p = 0.678
+type I error at .05, studentized_mean    0.076
+type I error at .05, permutation_pooled  0.260
+type I error at .05, permutation_mean    0.162
+type I error at .05, cr2_mean            0.064
+type I error at .05, mann_whitney        0.124
+minimum detectable difference (80% power): 0.10
+```
+
+The plain permutation tests keep the hospital as the unit, yet under this design they reject a true null in 16%
+to 26% of simulated datasets, and Mann–Whitney in 12%. The studentized test (7.6%) and Welch's test (6.4%) are
+far closer to the nominal 5%, and the calibrated p accounts for what remains. With 8 teaching hospitals, only a
+difference of about ten percentage points would be detected with 80% power.
+
+Each step is also a function of its own: see [What is inside](#what-is-inside).
+
+## The audit page
+
+```python
+c.audit("audit.html", cluster="hospital", unit="patient",
+        title="Readmissions: teaching vs community")
+```
+
+`audit` writes the same analysis as one self-contained HTML page: the headline numbers, **findings in plain
+language**, charts with buttons that download them as PNG or SVG, and tables. Name your clusters and units, and
+the page speaks your field's language. Below is the top of the page for the hospitals;
+[open the whole page](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals_audit.html).
+
+<p align="center"><a href="https://ronlp-clarin.upb.ro/outletwise/examples/hospitals_audit.html"><img src="https://ronlp-clarin.upb.ro/outletwise/examples/audit.png" width="760" alt="The top of the audit page for the hospitals: six headline numbers, then findings in plain language, with notes in blue and checks in amber"></a></p>
+
+The findings flag what usually goes unreported: estimands that disagree in sign, a single cluster that dominates
+its group's units, unequal spread between the groups, tests that do not hold their level under your design, a
+p value within Monte Carlo error of α, single clusters whose removal reverses the sign or the conclusion,
+outlying clusters, and how many independent units the data are worth (the design effect).
+
+## Figures for papers
+
+```python
+# shares, volume, sizes, influence and power, one file each
+c.figures("figures", cluster="hospital", unit="patient")
+```
+
+`figures` writes every figure that applies into a folder, as PDF by default (vector, with the text kept as text,
+so it stays editable), or as PNG and SVG. Each figure is also a function of `outletwise.plot` that returns
+matplotlib axes. Figures need the `plot` extra.
+
+<p align="center"><img src="https://ronlp-clarin.upb.ro/outletwise/examples/sizes.png" width="640" alt="Bar chart of the type I error of five tests under the hospitals' design: the plain permutation tests and Mann–Whitney are far above the 5% line"></p>
+
+<p align="center"><img src="https://ronlp-clarin.upb.ro/outletwise/examples/shares.png" width="640" alt="Each hospital's share of readmitted patients by group, sized by its number of patients, with the cluster-average and pooled shares of each group"></p>
+
+## What is inside
+
+| Topic | What it gives you | Guide |
+|---|---|---|
+| Estimands | The pooled and the cluster-average difference: `c.pooled_difference()`, `c.mean_difference()` | [First comparison](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#start) |
+| Tests | `studentized_permutation_test`, the primary test (`exact=True` enumerates every assignment of the labels, 735,471 for the hospitals); `cr2_test` (Welch's test with the CR2 cluster-robust variance), `permutation_test`, `wild_cluster_test`, `mann_whitney_shares`, `betabinomial_test`, `outletwise.glmm.binomial_glmm` | [Tests](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#tests) |
+| Intervals | `shift_interval`, which inverts the permutation test; `bootstrap_interval`, which resamples the clusters | [Intervals](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#intervals) |
+| Checks under your design | `candidate_tests`, `rejection_rates`: the type I error of each test in null datasets simulated with your clusters' sizes and each group's own spread, and the calibrated p | [Checks](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#checks) |
+| Null results | `group_mde`, `minimum_detectable_effect`, `equivalence` | [Null results](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#null) |
+| What the grouping accounts for | `variance_partition`, `icc_binary`, `design_effect`, `diagnostics` | [Grouping](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#grouping) |
+| Other kinds of data | One continuous measure per cluster: `studentized_permutation_values(x, is_b)`. Several measures at once: `outletwise.multivariate` (`permanova`, `welch_wd`, `permdisp`, `mantel`). Several outcomes: `holm`, `benjamini_hochberg` | [Continuous measures](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#values), [many measures](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#multivariate), [multiple testing](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#effects) |
+| Workflow and reports | `analyze`, `Settings`, `.audit()`, `.figures()`, `outletwise.plot` | [Workflow](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#analysis), [audit](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#audit), [figures](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#figures) |
+| Simulation study | `outletwise.simstudy`: the designs and scenarios of the paper | [Simulation study](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#simstudy) |
+
+[What to use when](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#when) maps questions to functions, and
+[API at a glance](https://ronlp-clarin.upb.ro/outletwise/outletwise.html#api) lists everything. Every difference
+is *group B minus group A*, where group B is the one named by `group_b`; shares are proportions between 0 and 1.
+
+### How far the tests hold
+
+In the simulation study of the paper (144 designs), the studentized permutation test of the cluster-average
+difference rejected 2.7% to 7.3% of true nulls whenever one group's between-cluster variance was at most four
+times the other's, and up to 10.2% at sixteen times. **Rank tests and mixed models answer other questions**:
+Mann–Whitney compares distributions of cluster shares, and a mixed model with one random-intercept variance
+estimates a conditional odds ratio, so neither tests the cluster-average difference.
+
+> **Caveat.** Where one or two clusters of a group lie far above the rest, the studentized test and its
+> alternatives can exceed their level, and the calibrated p, which assumes beta-distributed cluster shares, does
+> not fully fix it. The audit flags such clusters; report those comparisons descriptively.
 
 ## Where it applies
 
@@ -60,196 +204,41 @@ Any comparison of two groups of clusters, where each cluster has `n` units and `
 | Sociology, political science | neighbourhood, region, interviewer | respondent | agrees | urban vs. rural |
 | Media and misinformation | news outlet, account, website | article, post | covers a topic, negative tone | listed vs. established |
 
-For a continuous measure per cluster (a mean blood pressure per clinic, a mean score per school) use
-`studentized_permutation_values(x, is_b)`; for several measures at once, `outletwise.multivariate`.
+The methods are those of cluster-randomized trials (cluster-average vs. individual-average estimands) and of
+randomization inference (the Behrens–Fisher problem). The package was first written for news outlets, hence its
+name, and the paper below applies it to them; nothing in it is specific to news.
 
-## Installation
+## Documentation
 
-```bash
-pip install git+https://github.com/DS4AI-UPB/outletwise
-pip install "outletwise[plot] @ git+https://github.com/DS4AI-UPB/outletwise"   # with PDF/PNG figures
-```
-
-or, to work on the code:
-
-```bash
-git clone https://github.com/DS4AI-UPB/outletwise
-cd outletwise
-python -m pip install -e ".[dev]"
-pytest -q
-ruff check .
-```
-
-Every push to `main` and every pull request runs the same checks in [CI](.github/workflows/ci.yml): ruff and the
-version check; the test suite on Linux and Windows with Python 3.11 to 3.14, and on Python 3.11 with the oldest
-dependency versions that `pyproject.toml` allows; and a build of the package, installed without the plot extra and
-tested from the sdist.
-
-outletwise needs Python 3.11 or later and depends only on NumPy, pandas, SciPy, and scikit-learn. Figures need
-matplotlib.
-
-## Quick start
-
-Give outletwise one row per cluster: its group, its number of units `n`, and how many of them have the property
-`k`. `ClusterCounts` and `OutletCounts` are the same class.
-
-```python
-import pandas as pd
-import outletwise as ow
-
-df = pd.read_csv("hospitals.csv")                  # columns: hospital, type, patients, readmitted
-c = ow.ClusterCounts.from_frame(df, group_b="teaching", cluster="hospital", group="type",
-                                n="patients", k="readmitted")
-
-c.pooled_difference()                              # what the groups produce (weighted by patients)
-c.mean_difference()                                # how their typical hospitals differ
-```
-
-**The estimands can disagree in sign.** In the toy example of the paper, group B as a whole has the property more
-often, while its average cluster has it less often:
-
-```text
-pooled difference:          +0.100
-cluster-average difference: -0.090
-```
-
-**A full cluster-level analysis** tests the cluster-average difference, checks the candidate tests under the
-observed design, and reports what a null result rules out:
-
-```python
-# The primary test and the interval that inverts it
-res = ow.studentized_permutation_test(c, statistic="mean")
-lo, hi = ow.shift_interval(c, studentized=True)
-
-# Does each test hold its level under *this* design? (and the calibrated p of the primary test)
-candidates = ow.candidate_tests(n_perm=999, wild_reps=999,
-                                names=("permutation_pooled", "permutation_mean", "studentized_mean"))
-check = ow.rejection_rates(c, candidates, sims=1000, observed={"studentized_mean": res["p"]})
-
-# What a non-significant result rules out, and how much the grouping accounts for
-mde = ow.group_mde(c, candidates["studentized_mean"])
-vp = ow.variance_partition(c)
-```
-
-On 31 simulated clusters shaped like a typical study (21 in one group, 10 more dispersed in the other, sizes
-spanning three orders of magnitude), [`examples/quickstart.py`](examples/quickstart.py) prints:
-
-```text
-cluster-average difference +0.030, 95% CI [-0.075, +0.140], p = 0.593
-Type I error at .05, permutation_pooled  0.200
-Type I error at .05, permutation_mean    0.162
-Type I error at .05, studentized_mean    0.069
-calibrated p = 0.577
-minimum detectable difference (80% power): 0.17
-share of the variation between clusters that the grouping accounts for: 0.00 [0.00, 0.31]
-
-audit written to quickstart_audit.html
-```
-
-The plain permutation tests, although they keep the cluster as the unit, reject a true null in 16% to 20% of
-datasets under this design; the studentized test stays close to 5%.
-
-## Audit and figures
-
-`analyze` runs the whole workflow once; `audit` turns it into a single self-contained HTML page (no external
-files; white by default, `theme="dark"` for a dark page) with the headline numbers, **findings in plain
-language**, charts and tables. Every chart has buttons that download it as a PNG or SVG image. Name your
-clusters and units, and the page speaks your field's language:
-
-```python
-c.audit("audit.html", cluster="hospital", unit="patient")    # or a = c.analyze(...); ow.audit.write_audit(a, path)
-```
-
-<p align="center"><img src="docs/img/demo.gif" width="800" alt="The quick start running in a terminal, then the audit page it writes"></p>
-
-The findings flag what usually goes unreported: estimands that disagree in sign, a single cluster that dominates
-its group's units, unequal spread between the groups, tests that do not hold their level under your design (and
-the calibrated p), a p value within Monte Carlo error of α, single clusters whose removal reverses the sign or
-the conclusion, outlying clusters, and how many independent units the data are worth (the design effect).
-
-For papers, `figures` writes every figure that applies into a folder, as **PDF by default** (vector, text kept as
-text so it stays editable), or PNG and SVG:
-
-```python
-c.figures("figures", cluster="hospital", unit="patient")       # shares.pdf, volume.pdf, sizes.pdf, influence.pdf, power.pdf
-c.figures("figures", format=["pdf", "png"], dpi=300)
-```
-
-<p align="center"><img src="docs/img/shares.png" width="620" alt="Each hospital's share by group, sized by its number of patients, with the cluster-average and pooled shares"></p>
-
-Each figure is also a function of `outletwise.plot` (`shares`, `volume`, `sizes`, `influence`, `power`) that
-returns matplotlib axes and takes `save="fig.pdf"`. Colours: `colors=["#264653", (231, 111, 81)]` on any call,
-or `ow.set_colors(...)` once (group A first, then group B).
-
-The analysis options (`statistic`, `alpha`, `n_perm`, `exact`, `sims`, `tests`, `power`, `sesoi` for an
-equivalence margin, `seed`, ...) are the fields of `ow.Settings`; the same keywords work on `analyze`, `audit` and
-`figures`.
-
-## What to use when
-
-| Question | Use | Why |
-|---|---|---|
-| Does the typical cluster differ between the groups? | `studentized_permutation_test(c, statistic="mean")` or `cr2_test(c, "mean")` (Welch) | Valid for equal means when the groups differ in size and spread |
-| The same, with no Monte Carlo error near a threshold | `studentized_permutation_test(c, statistic="mean", exact=True)` | Enumerates all C(m, m_b) label assignments (44,352,165 for 21 and 10 clusters, a few seconds); falls back to random permutations above `max_exact` |
-| What does each group produce as a whole? | `c.pooled_difference()`, reported as a description | Cluster-level tests of the pooled difference are liberal once cluster sizes are unequal |
-| Does my test hold its level here? | `rejection_rates(c, candidate_tests(...))` | Simulates null datasets with your clusters' sizes and each group's own spread |
-| No test holds its level | the calibrated p, `observed={...}` in `rejection_rates` | Valid to the extent that the beta-binomial model describes your clusters |
-| My result is not significant | `group_mde`, `equivalence` | With ten clusters, only large differences are detectable |
-| Does the grouping organize the clusters? | `variance_partition(c)` | The share of between-cluster variation the grouping accounts for, with its interval |
-| Everything above, written up | `c.audit("audit.html")`, `c.figures("figures")` | One page with findings; figures for the paper |
-
-In the simulation study of the paper (144 designs), the studentized permutation test of the cluster-average
-difference rejected 2.7% to 7.3% of true nulls whenever one group's between-cluster variance was at most four
-times the other's, and up to 10.2% at sixteen times. **Rank tests and mixed models answer other questions**:
-Mann–Whitney compares distributions of cluster shares, and a mixed model with one random-intercept variance
-estimates a conditional odds ratio, so neither tests the cluster-average difference.
-
-> **Caveat.** Where one or two clusters of a group lie far above the rest, the studentized test and its
-> alternatives can exceed their level, and the calibrated p, which assumes beta-distributed cluster shares, does
-> not fully fix it. The audit flags such clusters; report those comparisons descriptively.
-
-## API
-
-| Task | Functions |
-|---|---|
-| Data | `ClusterCounts.from_frame(df, group_b, cluster=, group=, n=, k=)` (alias `OutletCounts`), `.from_arrays(k, n, is_b)`; `.pooled_difference()`, `.mean_difference()`, `.without(cluster)`, `.at_least(n)`, `.to_frame()` |
-| Tests | `studentized_permutation_test` (with `exact=True`), `studentized_permutation_values`, `exact_studentized_p`, `permutation_test`, `cr2_test`, `wild_cluster_test`, `mann_whitney_shares`, `betabinomial_test`, `outletwise.betabinomial.betabinomial_bootstrap_test`, `outletwise.glmm.binomial_glmm` |
-| Intervals | `shift_interval(c, studentized=True)`, `bootstrap_interval` |
-| Checks under the observed design | `candidate_tests`, `rejection_rates`, `group_mde` |
-| Null results | `minimum_detectable_effect`, `equivalence` |
-| How much the grouping accounts for | `variance_partition`, `icc_binary`, `design_effect`, `effective_number`, `diagnostics` |
-| Multiple testing | `holm`, `benjamini_hochberg` |
-| Continuous cluster measures | `studentized_permutation_values(x, is_b)` |
-| Many measures at once | `outletwise.multivariate`: `permanova`, `welch_wd`, `permdisp`, `mantel`, `clusterings` |
-| Reports and figures | `analyze` / `.analyze()`; `.audit(path, cluster=, unit=, title=, colors=, theme="light")`; `.figures(outdir, format="pdf")`; `outletwise.plot`: `shares`, `volume`, `sizes`, `influence`, `power` |
-| Simulation study | `outletwise.simstudy` |
-
-Every difference is *group B minus group A*, where group B is the one named by `group_b`. Shares are proportions
-between 0 and 1. Errors are subclasses of `ow.OutletwiseError` (and of `ValueError`, `KeyError` or `ImportError`).
-
-## Reproducing the paper
-
-The analyses of the article, which applies outletwise to Romanian news outlets (the corpus, the measurement with
-language models, and the classifiers), are in [more-than-meets-the-label](https://github.com/DS4AI-UPB/more-than-meets-the-label), which
-installs a pinned version of outletwise.
+- **[Usage guide](https://ronlp-clarin.upb.ro/outletwise/outletwise.html)**: every function of the package with
+  an example and the output it produces, one topic per page, with a search box over all of them.
+- **Example files**: [`hospitals.csv`](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals.csv) and
+  [the audit page written from it](https://ronlp-clarin.upb.ro/outletwise/examples/hospitals_audit.html).
+- **Reproducing the paper**: the analyses of the article, which applies outletwise to Romanian news outlets, are
+  in [more-than-meets-the-label](https://github.com/DS4AI-UPB/more-than-meets-the-label), which installs a pinned
+  version of outletwise.
+- **Questions and bugs**: the [issue tracker](https://github.com/DS4AI-UPB/outletwise/issues).
 
 ## Citation
 
-If you use outletwise, please cite the article (GitHub's *Cite this repository* button gives the software
-citation from [`CITATION.cff`](CITATION.cff)):
+If you use outletwise, please cite the article. The software citation is in
+[`CITATION.cff`](https://github.com/DS4AI-UPB/outletwise/blob/main/CITATION.cff).
 
 ```bibtex
 @article{mocanu2026label,
   author = {Mocanu, Ana-Maria Luisa and
             Truic{\u{a}}, Ciprian-Octavian and
             Apostol, Elena-Simona},
-  title  = {More Than Meets the Label: An Outlet-Level Framework for Estimands, Inference, and Evaluation in
-            Source-Labeled News},
+  title  = {More Than Meets the Label: An Outlet-Level Framework for Estimands,
+            Inference, and Evaluation in Source-Labeled News},
   year   = {2026},
   note   = {Manuscript under review}
 }
 ```
 
-## License
+## Contributing and license
 
-outletwise is released under the [MIT License](LICENSE).
+Contributions are welcome:
+[CONTRIBUTING.md](https://github.com/DS4AI-UPB/outletwise/blob/main/CONTRIBUTING.md) has the development
+install and the guidelines for pull requests. outletwise is released under the
+[MIT License](https://github.com/DS4AI-UPB/outletwise/blob/main/LICENSE).
