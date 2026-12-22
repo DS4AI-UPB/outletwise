@@ -6,7 +6,7 @@
 
 Ana-Maria Luisa Mocanu, Ciprian-Octavian Truică, Elena-Simona Apostol
 
-[![PyPI](https://img.shields.io/pypi/v/outletwise)](https://pypi.org/project/outletwise/)
+[![PyPI](https://img.shields.io/pypi/v/outletwise?label=PyPI)](https://pypi.org/project/outletwise/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://pypi.org/project/outletwise/)
 [![CI](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DS4AI-UPB/outletwise/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-usage%20guide-blue)](https://ronlp-clarin.upb.ro/outletwise/outletwise.html)
